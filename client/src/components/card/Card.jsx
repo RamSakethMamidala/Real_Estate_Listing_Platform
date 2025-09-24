@@ -1,0 +1,63 @@
+import { Link } from "react-router-dom";
+import "./card.scss";
+import apiRequest from "../../lib/apiRequest";
+import { useNavigate } from "react-router-dom";
+
+function Card({ item }) {
+  const navigate = useNavigate();
+
+  const handleChatClick = async () => {
+    try {
+      const response = await apiRequest.post("/chats", { receiverId: item.userId });
+
+      // Accessing data directly since we're using Axios
+      console.log("Chat created successfully:", response.data);
+
+      // Navigate to profile or wherever you need
+      navigate('/profile');
+    } catch (error) {
+      // Improved error handling to provide more context
+      console.error("Error creating chat:", error.response?.data?.message || error.message || "An unexpected error occurred.");
+    }
+  };
+
+  return (
+    <div className="card">
+      <Link to={`/${item.id}`} className="imageContainer">
+        <img src={item.images[0]} alt="" />
+      </Link>
+      <div className="textContainer">
+        <h2 className="title">
+          <Link to={`/${item.id}`}>{item.title}</Link>
+        </h2>
+        <p className="address">
+          <img src="/pin.png" alt="" />
+          <span>{item.address}</span>
+        </p>
+        <p className="price">$ {item.price}</p>
+        <div className="bottom">
+          <div className="features">
+            <div className="feature">
+              <img src="/bed.png" alt="" />
+              <span>{item.bedroom} bedroom</span>
+            </div>
+            <div className="feature">
+              <img src="/bath.png" alt="" />
+              <span>{item.bathroom} bathroom</span>
+            </div>
+          </div>
+          <div className="icons">
+            <div className="icon">
+              <img src="/save.png" alt="" />
+            </div>
+            <div className="icon">
+              <img src="/chat.png" alt="" onClick={handleChatClick} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Card;
